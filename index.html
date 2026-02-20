@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>German Learner</title>
+
+<!-- PWA: hides browser chrome when launched from home screen -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="German">
+<meta name="theme-color" content="#000000">
+<meta name="application-name" content="German Learner">
+
+<!-- Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Apple touch icons -->
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg1:#000000;--bg2:#000000;--bg3:#000000;
+  --acc:#e94560;--acc2:#f5a623;--acc3:#0abe6a;
+  --blue:#4a9eff;--red:#ff4757;--green:#2ed573;--gold:#ffd32a;
+  --card:rgba(255,255,255,.04);--card2:rgba(255,255,255,.07);
+  --text:#f1f1f1;--muted:rgba(255,255,255,.38);--label:rgba(255,255,255,.28);
+  --pad:clamp(8px,2vw,18px);--gap:clamp(5px,1.2vh,12px);--r:16px;
+  --glow:0 0 30px rgba(233,69,96,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;height:100dvh}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#000 fixed;
+  height:100dvh;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  color:var(--text);
+}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;gap:3px;
+  padding:clamp(5px,1.2vw,10px) var(--pad) 0;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.tab{
+  flex:1;padding:clamp(7px,1.5vh,12px) 2px;
+  font-family:'DM Sans',sans-serif;
+  font-size:clamp(.65rem,2.4vw,.85rem);font-weight:600;
+  border:none;border-radius:10px 10px 0 0;
+  cursor:pointer;color:var(--muted);
+  background:transparent;
+  touch-action:manipulation;user-select:none;
+  transition:all .2s;letter-spacing:.02em;
+}
+.tab.on{
+  background:rgba(255,255,255,.1);
+  color:#fff;
+  border-bottom:2px solid var(--acc);
+}
+.tab:not(.on):active{background:rgba(255,255,255,.05)}
+
+/* ── SCREENS ── */
+.sc{
+  display:none;flex-direction:column;
+  height:calc(100dvh - clamp(36px,5.8vh,54px));
+  padding:var(--pad);gap:var(--gap);
+}
+.sc.on{display:flex}
+
+/* ── STATS ROW ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(3px,.8vw,8px);flex-shrink:0}
+.stat{
+  background:var(--card);border-radius:10px;
+  padding:clamp(6px,1.4vh,11px) 3px;text-align:center;
+  border:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(10px);
+}
+.sv{font-size:clamp(.9rem,3.1vw,1.4rem);font-weight:700;line-height:1.1;font-family:'DM Serif Display',serif}
+.sl{color:var(--label);font-size:clamp(.48rem,1.5vw,.65rem);margin-top:2px;letter-spacing:.04em;text-transform:uppercase}
+.sv.c{color:var(--green)}.sv.t{color:var(--text)}.sv.a{color:var(--blue)}.sv.s{color:var(--gold)}
+
+/* ── PROGRESS INDICATOR ── */
+.prog-wrap{flex-shrink:0;display:flex;align-items:center;gap:8px}
+.prog-bar{
+  flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;
+}
+.prog-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2));
+  transition:width .4s ease;
+}
+.prog-label{
+  font-size:clamp(.55rem,1.7vw,.7rem);color:var(--muted);
+  white-space:nowrap;letter-spacing:.03em;
+}
+
+/* ── QUESTION CARD ── */
+.card{
+  background:var(--card);border-radius:20px;
+  padding:clamp(10px,2.2vw,24px) clamp(10px,2.5vw,22px);
+  border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(20px);
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  justify-content:space-evenly;gap:clamp(8px,1.8vh,16px);
+  box-shadow:0 12px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1);
+  transition:border-color .3s;
+}
+.card.wrong{
+  border-color:rgba(255,71,87,.4);
+  box-shadow:0 12px 40px rgba(0,0,0,.4),0 0 20px rgba(255,71,87,.15);
+}
+.card.right{
+  border-color:rgba(46,213,115,.4);
+  box-shadow:0 12px 40px rgba(0,0,0,.4),0 0 20px rgba(46,213,115,.15);
+}
+
+/* ── DIFFICULTY BADGE ── */
+.difficulty-row{display:flex;justify-content:center;gap:6px;align-items:center;flex-shrink:0}
+.diff-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:99px;
+  font-size:clamp(.55rem,1.8vw,.7rem);font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+}
+.diff-new{background:rgba(74,158,255,.15);color:var(--blue);border:1px solid rgba(74,158,255,.3)}
+.diff-learning{background:rgba(245,166,35,.15);color:var(--acc2);border:1px solid rgba(245,166,35,.3)}
+.diff-struggling{background:rgba(255,71,87,.15);color:var(--red);border:1px solid rgba(255,71,87,.3)}
+.diff-known{background:rgba(46,213,115,.15);color:var(--green);border:1px solid rgba(46,213,115,.3)}
+.repeat-badge{
+  padding:3px 8px;border-radius:99px;
+  font-size:clamp(.5rem,1.6vw,.65rem);font-weight:700;letter-spacing:.03em;
+  background:rgba(255,71,87,.2);color:var(--red);border:1px solid rgba(255,71,87,.35);
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+.qtxt{text-align:center;flex-shrink:0}
+.qlbl{color:var(--muted);font-size:clamp(.68rem,2.3vw,.9rem);margin-bottom:4px}
+.word{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.7rem,7.5vw,4.2rem);font-weight:400;
+  color:var(--text);line-height:1.1;
+  text-shadow:0 2px 20px rgba(255,255,255,.1);
+}
+.sub{color:var(--muted);font-size:clamp(.78rem,2.6vw,1.1rem);margin-top:4px}
+
+/* ── ARTICLE BUTTONS ── */
+.abg{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(5px,1.5vw,12px);flex-shrink:0}
+.ab{
+  padding:clamp(12px,3.2vh,36px) 2px;
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(1.2rem,4.8vw,2.2rem);font-weight:400;color:#fff;
+  border:none;border-radius:var(--r);cursor:pointer;
+  touch-action:manipulation;user-select:none;
+  transition:transform .1s,filter .15s,box-shadow .15s;
+  position:relative;overflow:hidden;
+}
+.ab::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.15) 0%,transparent 60%);
+  pointer-events:none;
+}
+.ab.der{background:linear-gradient(135deg,#4a9eff,#2563eb);box-shadow:0 4px 15px rgba(74,158,255,.35)}
+.ab.die{background:linear-gradient(135deg,#ff6b6b,#e94560);box-shadow:0 4px 15px rgba(233,69,96,.35)}
+.ab.das{background:linear-gradient(135deg,#2ed573,#059669);box-shadow:0 4px 15px rgba(46,213,115,.35)}
+.ab:active:not(:disabled){transform:scale(.95);filter:brightness(.85)}
+.ab:disabled{opacity:.35;cursor:default;pointer-events:none}
+
+/* ── VOCAB BUTTONS ── */
+.vbg{display:grid;grid-template-columns:1fr 1fr;gap:clamp(5px,1.5vw,12px);flex-shrink:0}
+.vb{
+  padding:clamp(9px,2.2vh,20px) clamp(5px,1.5vw,12px);
+  font-size:clamp(.7rem,2.4vw,.95rem);font-weight:500;
+  color:var(--text);background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);border-radius:var(--r);
+  cursor:pointer;touch-action:manipulation;user-select:none;
+  line-height:1.3;text-align:center;
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.vb:active:not(:disabled){transform:scale(.96);background:rgba(255,255,255,.12)}
+.vb:disabled{cursor:default;pointer-events:none}
+.vb.ok{background:rgba(46,213,115,.18)!important;border-color:var(--green)!important;color:var(--green)!important}
+.vb.no{background:rgba(255,71,87,.18)!important;border-color:var(--red)!important;color:var(--red)!important}
+
+/* ── FEEDBACK ── */
+.fb{
+  border-radius:12px;text-align:center;
+  font-size:clamp(.75rem,2.4vw,1rem);font-weight:600;
+  padding:clamp(7px,1.3vh,13px) 8px;flex-shrink:0;
+  visibility:hidden;letter-spacing:.01em;
+}
+.fb.on{visibility:visible}
+.fb.ok{background:rgba(46,213,115,.15);color:var(--green);border:1px solid rgba(46,213,115,.3)}
+.fb.no{background:rgba(255,71,87,.15);color:var(--red);border:1px solid rgba(255,71,87,.3)}
+
+/* ── BOTTOM ROW ── */
+.acts{display:flex;justify-content:center;gap:10px;flex-shrink:0;align-items:center}
+.rbtn{
+  padding:clamp(7px,1.3vh,12px) clamp(18px,4.5vw,30px);
+  font-family:'DM Sans',sans-serif;
+  font-size:clamp(.68rem,2.2vw,.85rem);font-weight:600;
+  border:1px solid rgba(255,255,255,.2);border-radius:9px;cursor:pointer;
+  color:var(--muted);background:transparent;
+  transition:all .15s;touch-action:manipulation;letter-spacing:.03em;
+}
+.rbtn:active{background:rgba(255,255,255,.08);color:#fff}
+.queue-info{
+  font-size:clamp(.55rem,1.7vw,.7rem);color:var(--muted);
+  text-align:center;padding:2px 0;
+  letter-spacing:.02em;
+}
+
+/* ── MASTERY TOAST ── */
+.toast{
+  position:fixed;top:clamp(10px,3vh,20px);left:50%;transform:translateX(-50%) translateY(-80px);
+  background:rgba(46,213,115,.15);border:1px solid rgba(46,213,115,.4);
+  color:var(--green);border-radius:99px;
+  padding:8px 20px;font-size:.82rem;font-weight:600;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  z-index:100;white-space:nowrap;backdrop-filter:blur(10px);
+  pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── BROWSE ── */
+.bhead{
+  background:var(--card);border-radius:12px;
+  padding:clamp(8px,1.5vw,16px) var(--pad);
+  flex-shrink:0;text-align:center;
+  border:1px solid rgba(255,255,255,.08);
+}
+.bhead h2{font-size:clamp(.95rem,3.5vw,1.5rem);color:var(--acc2);font-family:'DM Serif Display',serif;font-weight:400}
+.bhead p{font-size:clamp(.6rem,1.8vw,.75rem);color:var(--muted);margin-top:3px}
+.bgrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));
+  gap:10px;flex:1;min-height:0;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.bcat{
+  background:var(--card);border-radius:12px;
+  padding:clamp(10px,1.8vw,18px);
+  border:1px solid rgba(255,255,255,.08);
+  display:flex;flex-direction:column;min-height:200px;
+}
+.bttl{font-size:clamp(1rem,3.2vw,1.4rem);font-weight:700;margin-bottom:8px;flex-shrink:0;font-family:'DM Serif Display',serif}
+.bttl.der{color:var(--blue)}.bttl.die{color:var(--red)}.bttl.das{color:var(--green)}.bttl.vb2{color:var(--acc2)}
+.blist{overflow-y:auto;flex:1}
+.bi{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:5px 8px;background:rgba(255,255,255,.04);margin-bottom:3px;
+  border-radius:6px;font-size:clamp(.7rem,1.9vw,.83rem);
+  border:1px solid rgba(255,255,255,.05);
+}
+.bi-score{
+  font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:6px;flex-shrink:0;
+}
+.bi-score.s0{background:rgba(74,158,255,.15);color:var(--blue)}
+.bi-score.s1{background:rgba(245,166,35,.15);color:var(--acc2)}
+.bi-score.s2{background:rgba(255,71,87,.15);color:var(--red)}
+.bi-score.s3{background:rgba(46,213,115,.15);color:var(--green)}
+
+/* ── INSTALL OVERLAY ── */
+#install-overlay{
+  display:none;
+  position:fixed;inset:0;z-index:999;
+  background:rgba(0,0,0,.85);
+  backdrop-filter:blur(12px);
+  flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:32px 24px;
+  animation:fadeIn .35s ease;
+}
+#install-overlay.show{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.install-box{
+  background:#111;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:24px;
+  padding:36px 28px 28px;
+  max-width:340px;width:100%;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.install-icon{
+  width:80px;height:80px;border-radius:20px;
+  background:linear-gradient(135deg,#e94560,#7c1d2e);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+  font-size:2.2rem;
+  box-shadow:0 8px 24px rgba(233,69,96,.4);
+}
+.install-title{
+  font-family:'DM Serif Display',serif;
+  font-size:1.6rem;color:#fff;margin-bottom:8px;
+}
+.install-desc{
+  color:rgba(255,255,255,.5);
+  font-size:.88rem;line-height:1.5;margin-bottom:28px;
+}
+.install-btn{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,#e94560,#c0392b);
+  border:none;border-radius:14px;
+  color:#fff;font-family:'DM Sans',sans-serif;
+  font-size:1rem;font-weight:700;cursor:pointer;
+  margin-bottom:10px;
+  box-shadow:0 6px 20px rgba(233,69,96,.4);
+  transition:filter .15s,transform .1s;
+  touch-action:manipulation;
+}
+.install-btn:active{filter:brightness(.88);transform:scale(.97)}
+.install-skip{
+  background:none;border:none;
+  color:rgba(255,255,255,.3);font-family:'DM Sans',sans-serif;
+  font-size:.82rem;cursor:pointer;padding:8px;
+  touch-action:manipulation;
+}
+.install-skip:active{color:rgba(255,255,255,.6)}
+
+/* iOS manual instructions */
+.ios-steps{
+  display:none;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:14px 16px;
+  margin-bottom:20px;text-align:left;
+}
+.ios-steps.show{display:block}
+.ios-step{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:.82rem;color:rgba(255,255,255,.65);
+  margin-bottom:8px;line-height:1.4;
+}
+.ios-step:last-child{margin-bottom:0}
+.ios-step-num{
+  background:var(--acc);color:#fff;
+  border-radius:99px;min-width:20px;height:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+</style>
+</head>
+<body>
+
+<!-- INSTALL OVERLAY -->
+<div id="install-overlay">
+  <div class="install-box">
+    <div class="install-icon">🇩🇪</div>
+    <div class="install-title">German Learner</div>
+    <div class="install-desc">Install the app for the best experience — full screen, works offline, no browser bar.</div>
+    <!-- iOS manual steps (shown on iOS only) -->
+    <div class="ios-steps" id="ios-steps">
+      <div class="ios-step"><div class="ios-step-num">1</div><span>Tap the <strong>Share</strong> button <strong>⎙</strong> at the bottom of Safari</span></div>
+      <div class="ios-step"><div class="ios-step-num">2</div><span>Scroll down and tap <strong>"Add to Home Screen"</strong></span></div>
+      <div class="ios-step"><div class="ios-step-num">3</div><span>Tap <strong>"Add"</strong> — done! 🎉</span></div>
+    </div>
+    <button class="install-btn" id="install-btn">📲 Install App</button>
+    <button class="install-skip" id="install-skip">Not now</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">🎉 Mastered!</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="go('a')">📘 Articles</button>
+  <button class="tab"    onclick="go('v')">📖 Vocabulary</button>
+  <button class="tab"    onclick="go('b')">📚 Browse</button>
+</div>
+
+<!-- ARTICLES -->
+<div id="sa" class="sc on">
+  <div class="stats">
+    <div class="stat"><div class="sv c" id="as">0</div><div class="sl">Correct</div></div>
+    <div class="stat"><div class="sv t" id="at">0</div><div class="sl">Total</div></div>
+    <div class="stat"><div class="sv s" id="ak">0</div><div class="sl">Streak 🔥</div></div>
+    <div class="stat"><div class="sv a" id="abk">0</div><div class="sl">Best 🏆</div></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="aprog" style="width:0%"></div></div>
+    <div class="prog-label" id="aprog-lbl">0 mastered</div>
+  </div>
+  <div class="card" id="acard">
+    <div class="difficulty-row">
+      <div class="diff-badge diff-new" id="adiff">New</div>
+      <div class="repeat-badge" id="arepeat" style="display:none">↩ Review</div>
+    </div>
+    <div class="qtxt">
+      <div class="qlbl">What is the article for:</div>
+      <div class="word" id="aw"></div>
+      <div class="sub"  id="ae"></div>
+    </div>
+    <div class="abg">
+      <button class="ab der" onclick="aAns('der')">der</button>
+      <button class="ab die" onclick="aAns('die')">die</button>
+      <button class="ab das" onclick="aAns('das')">das</button>
+    </div>
+    <div class="fb" id="af"></div>
+  </div>
+  <div class="acts">
+    <button class="rbtn" onclick="aReset()">🔄 Reset</button>
+  </div>
+  <div class="queue-info" id="aqinfo"></div>
+</div>
+
+<!-- VOCAB -->
+<div id="sv" class="sc">
+  <div class="stats">
+    <div class="stat"><div class="sv c" id="vs">0</div><div class="sl">Correct</div></div>
+    <div class="stat"><div class="sv t" id="vt">0</div><div class="sl">Total</div></div>
+    <div class="stat"><div class="sv s" id="vk">0</div><div class="sl">Streak 🔥</div></div>
+    <div class="stat"><div class="sv a" id="vbk">0</div><div class="sl">Best 🏆</div></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="vprog" style="width:0%"></div></div>
+    <div class="prog-label" id="vprog-lbl">0 mastered</div>
+  </div>
+  <div class="card" id="vcard">
+    <div class="difficulty-row">
+      <div class="diff-badge diff-new" id="vdiff">New</div>
+      <div class="repeat-badge" id="vrepeat" style="display:none">↩ Review</div>
+    </div>
+    <div class="qtxt">
+      <div class="qlbl">What does this mean in English?</div>
+      <div class="word" id="vw"></div>
+      <div class="sub"  id="vtp"></div>
+    </div>
+    <div class="vbg" id="vbtns"></div>
+    <div class="fb" id="vf"></div>
+  </div>
+  <div class="acts">
+    <button class="rbtn" onclick="vReset()">🔄 Reset</button>
+  </div>
+  <div class="queue-info" id="vqinfo"></div>
+</div>
+
+<!-- BROWSE -->
+<div id="sb" class="sc">
+  <div class="bhead">
+    <h2>📚 All German Words</h2>
+    <p>🔴 Struggling &nbsp;·&nbsp; 🟡 Learning &nbsp;·&nbsp; 🔵 New &nbsp;·&nbsp; 🟢 Mastered</p>
+  </div>
+  <div class="bgrid" id="bgrid"></div>
+</div>
+
+<script>
+'use strict';
+
+// ── DATA ──────────────────────────────────
+const N={
+ der:[
+  {n:'Mann',e:'man'},{n:'Vater',e:'father'},{n:'Sohn',e:'son'},{n:'Bruder',e:'brother'},
+  {n:'Freund',e:'friend (male)'},{n:'Lehrer',e:'teacher (male)'},{n:'Schüler',e:'student (male)'},
+  {n:'Arzt',e:'doctor'},{n:'Nachbar',e:'neighbor'},{n:'Chef',e:'boss'},{n:'Kollege',e:'colleague'},
+  {n:'Kunde',e:'customer'},{n:'Gast',e:'guest'},{n:'Polizist',e:'policeman'},{n:'Verkäufer',e:'salesman'},
+  {n:'Fahrer',e:'driver'},{n:'Student',e:'university student'},{n:'Professor',e:'professor'},
+  {n:'Onkel',e:'uncle'},{n:'Opa',e:'grandpa'},{n:'Junge',e:'boy'},{n:'Herr',e:'Mr./gentleman'},
+  {n:'Mensch',e:'human/person'},{n:'Arbeiter',e:'worker'},{n:'Bauer',e:'farmer'},{n:'Kellner',e:'waiter'},
+  {n:'Richter',e:'judge'},{n:'Politiker',e:'politician'},{n:'Tourist',e:'tourist'},{n:'Besucher',e:'visitor'},
+  {n:'Pilot',e:'pilot'},{n:'Mechaniker',e:'mechanic'},{n:'Sänger',e:'singer (male)'},{n:'Spieler',e:'player'},
+  {n:'Trainer',e:'trainer/coach'},{n:'Direktor',e:'director'},{n:'Präsident',e:'president'},
+  {n:'Minister',e:'minister'},{n:'Anwalt',e:'lawyer'},{n:'Journalist',e:'journalist'},{n:'Koch',e:'cook/chef'},
+  {n:'Bäcker',e:'baker'},{n:'Metzger',e:'butcher'},{n:'Gärtner',e:'gardener'},{n:'Elektriker',e:'electrician'},
+  {n:'Maler',e:'painter'},{n:'Ingenieur',e:'engineer'},{n:'Techniker',e:'technician'},{n:'Bus',e:'bus'},
+  {n:'Zug',e:'train'},{n:'Bahnhof',e:'train station'},{n:'Flughafen',e:'airport'},{n:'Hafen',e:'harbor/port'},
+  {n:'Park',e:'park'},{n:'Garten',e:'garden'},{n:'Wald',e:'forest'},{n:'Fluss',e:'river'},
+  {n:'See',e:'lake'},{n:'Berg',e:'mountain'},{n:'Himmel',e:'sky/heaven'},{n:'Wind',e:'wind'},
+  {n:'Regen',e:'rain'},{n:'Schnee',e:'snow'},{n:'Sturm',e:'storm'},{n:'Mond',e:'moon'},
+  {n:'Stern',e:'star'},{n:'Abend',e:'evening'},{n:'Morgen',e:'morning'},{n:'Mittag',e:'noon'},
+  {n:'Tag',e:'day'},{n:'Monat',e:'month'},{n:'Januar',e:'January'},{n:'Februar',e:'February'},
+  {n:'März',e:'March'},{n:'April',e:'April'},{n:'Mai',e:'May'},{n:'Juni',e:'June'},
+  {n:'Juli',e:'July'},{n:'August',e:'August'},{n:'September',e:'September'},{n:'Oktober',e:'October'},
+  {n:'November',e:'November'},{n:'Dezember',e:'December'},{n:'Preis',e:'price'},{n:'Fehler',e:'mistake/error'},
+  {n:'Brief',e:'letter'},{n:'Film',e:'film/movie'},{n:'Schlüssel',e:'key'},{n:'Computer',e:'computer'},
+  {n:'Tisch',e:'table'},{n:'Stuhl',e:'chair'},{n:'Kaffee',e:'coffee'},{n:'Kuchen',e:'cake'},
+  {n:'Hund',e:'dog'},{n:'Vogel',e:'bird'},{n:'Urlaub',e:'vacation'}
+ ],
+ die:[
+  {n:'Frau',e:'woman'},{n:'Mutter',e:'mother'},{n:'Tochter',e:'daughter'},{n:'Schwester',e:'sister'},
+  {n:'Freundin',e:'friend (female)'},{n:'Lehrerin',e:'teacher (female)'},{n:'Schule',e:'school'},
+  {n:'Stadt',e:'city'},{n:'Familie',e:'family'},{n:'Wohnung',e:'apartment'},{n:'Küche',e:'kitchen'},
+  {n:'Tür',e:'door'},{n:'Tasche',e:'bag/pocket'},{n:'Uhr',e:'clock/watch'},{n:'Straße',e:'street'},
+  {n:'Reise',e:'journey/trip'},{n:'Arbeit',e:'work'},{n:'Frage',e:'question'},{n:'Antwort',e:'answer'},
+  {n:'Woche',e:'week'},{n:'Minute',e:'minute'},{n:'Zeitung',e:'newspaper'},{n:'Milch',e:'milk'},
+  {n:'Banane',e:'banana'},{n:'Suppe',e:'soup'},{n:'Katze',e:'cat'},{n:'Musik',e:'music'},
+  {n:'Sprache',e:'language'},{n:'Nummer',e:'number'},{n:'Idee',e:'idea'},{n:'Karte',e:'card/map'},
+  {n:'Lampe',e:'lamp'},{n:'Prüfung',e:'exam/test'},{n:'Party',e:'party'},{n:'Firma',e:'company'},
+  {n:'Universität',e:'university'},{n:'Fabrik',e:'factory'},{n:'Bank',e:'bank'},{n:'Post',e:'post office'},
+  {n:'Polizei',e:'police'},{n:'Bibliothek',e:'library'},{n:'Apotheke',e:'pharmacy'},{n:'Kirche',e:'church'},
+  {n:'Bäckerei',e:'bakery'},{n:'Metzgerei',e:'butcher shop'},{n:'Praxis',e:'practice/clinic'},
+  {n:'Werkstatt',e:'workshop'},{n:'Abteilung',e:'department'},{n:'Möglichkeit',e:'possibility'},
+  {n:'Meinung',e:'opinion'},{n:'Lösung',e:'solution'},{n:'Situation',e:'situation'},
+  {n:'Information',e:'information'},{n:'Einladung',e:'invitation'},{n:'Anmeldung',e:'registration'},
+  {n:'Bestellung',e:'order'},{n:'Rechnung',e:'bill/invoice'},{n:'Zahlung',e:'payment'},
+  {n:'Entscheidung',e:'decision'},{n:'Erfahrung',e:'experience'},{n:'Geschichte',e:'story/history'},
+  {n:'Liebe',e:'love'},{n:'Hoffnung',e:'hope'},{n:'Zukunft',e:'future'},{n:'Vergangenheit',e:'past'},
+  {n:'Gegenwart',e:'present'},{n:'Freizeit',e:'free time'},{n:'Pause',e:'break'},{n:'Ferien',e:'holidays'},
+  {n:'Nachricht',e:'message/news'},{n:'E-Mail',e:'email'},{n:'SMS',e:'text message'},{n:'Aufgabe',e:'task'},
+  {n:'Übung',e:'exercise'},{n:'Tabelle',e:'table/chart'},{n:'Liste',e:'list'},{n:'Stunde',e:'hour'},
+  {n:'Sekunde',e:'second'},{n:'Ecke',e:'corner'},{n:'Farbe',e:'color'},{n:'Größe',e:'size'},
+  {n:'Kleidung',e:'clothing'},{n:'Jacke',e:'jacket'},{n:'Hose',e:'pants'},{n:'Blume',e:'flower'}
+ ],
+ das:[
+  {n:'Kind',e:'child'},{n:'Baby',e:'baby'},{n:'Haus',e:'house'},{n:'Zimmer',e:'room'},
+  {n:'Bett',e:'bed'},{n:'Fenster',e:'window'},{n:'Auto',e:'car'},{n:'Fahrrad',e:'bicycle'},
+  {n:'Ticket',e:'ticket'},{n:'Land',e:'country/land'},{n:'Meer',e:'sea/ocean'},{n:'Essen',e:'food'},
+  {n:'Brot',e:'bread'},{n:'Wasser',e:'water'},{n:'Fleisch',e:'meat'},{n:'Gemüse',e:'vegetables'},
+  {n:'Obst',e:'fruit'},{n:'Problem',e:'problem'},{n:'Beispiel',e:'example'},{n:'Bild',e:'picture/image'},
+  {n:'Handy',e:'mobile phone'},{n:'Radio',e:'radio'},{n:'Wort',e:'word'},{n:'Jahr',e:'year'},
+  {n:'Datum',e:'date'},{n:'Hobby',e:'hobby'},{n:'Spiel',e:'game'},{n:'Geschenk',e:'gift/present'},
+  {n:'Geld',e:'money'},{n:'Wetter',e:'weather'},{n:'Licht',e:'light'},{n:'Formular',e:'form'},
+  {n:'Passwort',e:'password'},{n:'Telefon',e:'telephone'},{n:'Büro',e:'office'},{n:'Dorf',e:'village'},
+  {n:'Hotel',e:'hotel'},{n:'Krankenhaus',e:'hospital'},{n:'Restaurant',e:'restaurant'},{n:'Kino',e:'cinema'},
+  {n:'Museum',e:'museum'},{n:'Theater',e:'theater'},{n:'Stadion',e:'stadium'},{n:'Rathaus',e:'city hall'},
+  {n:'Schwimmbad',e:'swimming pool'},{n:'Geschäft',e:'shop/store'},{n:'Zentrum',e:'center'},
+  {n:'Dokument',e:'document'},{n:'Paket',e:'package'},{n:'Produkt',e:'product'},{n:'Projekt',e:'project'},
+  {n:'Ergebnis',e:'result'},{n:'System',e:'system'},{n:'Thema',e:'topic/theme'},{n:'Gespräch',e:'conversation'},
+  {n:'Angebot',e:'offer'},{n:'Getränk',e:'drink/beverage'},{n:'Frühstück',e:'breakfast'},
+  {n:'Mittagessen',e:'lunch'},{n:'Abendessen',e:'dinner'},{n:'Wochenende',e:'weekend'},
+  {n:'Interesse',e:'interest'},{n:'Ziel',e:'goal/target'},{n:'Glück',e:'luck/happiness'},{n:'Pech',e:'bad luck'},
+  {n:'Gefühl',e:'feeling'},{n:'Herz',e:'heart'},{n:'Gesicht',e:'face'},{n:'Auge',e:'eye'},
+  {n:'Ohr',e:'ear'},{n:'Bein',e:'leg'},{n:'Haar',e:'hair'},{n:'Blatt',e:'leaf/sheet'},
+  {n:'Messer',e:'knife'},{n:'Glas',e:'glass'},{n:'Salz',e:'salt'},{n:'Öl',e:'oil'},
+  {n:'Eis',e:'ice/ice cream'},{n:'Sofa',e:'sofa'},{n:'Regal',e:'shelf'},{n:'Kleid',e:'dress'},
+  {n:'Hemd',e:'shirt'},{n:'Papier',e:'paper'},{n:'Heft',e:'notebook'},{n:'Lineal',e:'ruler'},
+  {n:'Spielzeug',e:'toy'}
+ ]
+};
+
+const V=[
+  {w:'sein',e:'to be'},{w:'haben',e:'to have'},{w:'werden',e:'to become'},
+  {w:'können',e:'can / to be able to'},{w:'müssen',e:'must / to have to'},
+  {w:'wollen',e:'to want'},{w:'sollen',e:'should / to be supposed to'},
+  {w:'dürfen',e:'may / to be allowed to'},{w:'mögen',e:'to like'},
+  {w:'möchten',e:'would like to'},{w:'lassen',e:'to let / to leave'},
+  {w:'gehen',e:'to go'},{w:'kommen',e:'to come'},{w:'fahren',e:'to drive / travel'},
+  {w:'fliegen',e:'to fly'},{w:'laufen',e:'to run / walk'},{w:'rennen',e:'to run'},
+  {w:'reiten',e:'to ride (a horse)'},{w:'schwimmen',e:'to swim'},{w:'klettern',e:'to climb'},
+  {w:'springen',e:'to jump'},{w:'fallen',e:'to fall'},{w:'steigen',e:'to climb / rise'},
+  {w:'einsteigen',e:'to get on / board'},{w:'aussteigen',e:'to get off / exit'},
+  {w:'umsteigen',e:'to transfer / change'},{w:'ankommen',e:'to arrive'},
+  {w:'abfahren',e:'to depart'},{w:'zurückkommen',e:'to come back'},
+  {w:'wegfahren',e:'to drive away'},{w:'vorbeigehen',e:'to pass by'},
+  {w:'stehen',e:'to stand'},{w:'sitzen',e:'to sit'},{w:'liegen',e:'to lie / be lying'},
+  {w:'hängen',e:'to hang'},{w:'bleiben',e:'to stay / remain'},
+  {w:'existieren',e:'to exist'},{w:'erscheinen',e:'to appear'},
+  {w:'sagen',e:'to say'},{w:'sprechen',e:'to speak'},{w:'reden',e:'to talk'},
+  {w:'erzählen',e:'to tell / narrate'},{w:'fragen',e:'to ask'},
+  {w:'antworten',e:'to answer'},{w:'erklären',e:'to explain'},
+  {w:'beschreiben',e:'to describe'},{w:'berichten',e:'to report'},
+  {w:'diskutieren',e:'to discuss'},{w:'debattieren',e:'to debate'},
+  {w:'informieren',e:'to inform'},{w:'mitteilen',e:'to notify / inform'},
+  {w:'vorstellen',e:'to introduce / imagine'},{w:'präsentieren',e:'to present'},
+  {w:'ankündigen',e:'to announce'},{w:'versprechen',e:'to promise'},
+  {w:'lügen',e:'to lie / tell a lie'},{w:'flüstern',e:'to whisper'},
+  {w:'rufen',e:'to call / shout'},{w:'schreien',e:'to scream / shout'},
+  {w:'schweigen',e:'to be silent'},{w:'widersprechen',e:'to contradict'},
+  {w:'zustimmen',e:'to agree'},{w:'ablehnen',e:'to reject / decline'},
+  {w:'denken',e:'to think'},{w:'wissen',e:'to know (a fact)'},
+  {w:'kennen',e:'to know (a person)'},{w:'verstehen',e:'to understand'},
+  {w:'lernen',e:'to learn'},{w:'studieren',e:'to study (at university)'},
+  {w:'lesen',e:'to read'},{w:'glauben',e:'to believe / think'},
+  {w:'meinen',e:'to mean / think'},{w:'vermuten',e:'to suspect / assume'},
+  {w:'erinnern',e:'to remember'},{w:'vergessen',e:'to forget'},
+  {w:'hoffen',e:'to hope'},{w:'wünschen',e:'to wish'},
+  {w:'träumen',e:'to dream'},{w:'planen',e:'to plan'},
+  {w:'entscheiden',e:'to decide'},{w:'wählen',e:'to choose / vote'},
+  {w:'überlegen',e:'to think over / consider'},{w:'vergleichen',e:'to compare'},
+  {w:'prüfen',e:'to check / examine'},{w:'testen',e:'to test'},
+  {w:'analysieren',e:'to analyse'},{w:'bewerten',e:'to evaluate'},
+  {w:'bemerken',e:'to notice'},{w:'erkennen',e:'to recognise'},
+  {w:'lösen',e:'to solve'},{w:'verstecken',e:'to hide'},
+  {w:'sehen',e:'to see'},{w:'hören',e:'to hear / listen'},
+  {w:'riechen',e:'to smell'},{w:'schmecken',e:'to taste'},
+  {w:'fühlen',e:'to feel'},{w:'berühren',e:'to touch'},
+  {w:'machen',e:'to do / make'},{w:'tun',e:'to do'},
+  {w:'beginnen',e:'to begin'},{w:'anfangen',e:'to start'},
+  {w:'beenden',e:'to finish'},{w:'aufhören',e:'to stop'},
+  {w:'arbeiten',e:'to work'},{w:'jobben',e:'to work a job'},
+  {w:'schlafen',e:'to sleep'},{w:'aufwachen',e:'to wake up'},
+  {w:'aufstehen',e:'to get up'},{w:'einschlafen',e:'to fall asleep'},
+  {w:'essen',e:'to eat'},{w:'trinken',e:'to drink'},
+  {w:'kochen',e:'to cook'},{w:'backen',e:'to bake'},
+  {w:'waschen',e:'to wash'},{w:'putzen',e:'to clean'},
+  {w:'bügeln',e:'to iron'},{w:'nähen',e:'to sew'},
+  {w:'stricken',e:'to knit'},{w:'einkaufen',e:'to go shopping'},
+  {w:'kaufen',e:'to buy'},{w:'verkaufen',e:'to sell'},
+  {w:'zahlen',e:'to pay'},{w:'bezahlen',e:'to pay for'},
+  {w:'sparen',e:'to save (money)'},{w:'ausgeben',e:'to spend (money)'},
+  {w:'kosten',e:'to cost'},{w:'verdienen',e:'to earn'},
+  {w:'wohnen',e:'to live / reside'},{w:'leben',e:'to live'},
+  {w:'einziehen',e:'to move in'},{w:'ausziehen',e:'to move out'},
+  {w:'bauen',e:'to build'},{w:'renovieren',e:'to renovate'},
+  {w:'reparieren',e:'to repair'},{w:'streichen',e:'to paint (walls)'},
+  {w:'dekorieren',e:'to decorate'},{w:'aufräumen',e:'to tidy up'},
+  {w:'organisieren',e:'to organise'},{w:'ordnen',e:'to sort / arrange'},
+  {w:'wegwerfen',e:'to throw away'},{w:'recyceln',e:'to recycle'},
+  {w:'treffen',e:'to meet'},{w:'besuchen',e:'to visit'},
+  {w:'einladen',e:'to invite'},{w:'feiern',e:'to celebrate'},
+  {w:'tanzen',e:'to dance'},{w:'singen',e:'to sing'},
+  {w:'spielen',e:'to play'},{w:'gewinnen',e:'to win'},
+  {w:'verlieren',e:'to lose'},{w:'teilnehmen',e:'to participate'},
+  {w:'mitmachen',e:'to join in'},{w:'helfen',e:'to help'},
+  {w:'unterstützen',e:'to support'},{w:'pflegen',e:'to care for'},
+  {w:'erziehen',e:'to raise / educate'},{w:'heiraten',e:'to marry'},
+  {w:'scheiden',e:'to divorce'},{w:'sterben',e:'to die'},
+  {w:'aufwachsen',e:'to grow up'},{w:'gebären',e:'to give birth'},
+  {w:'schreiben',e:'to write'},{w:'tippen',e:'to type'},
+  {w:'drucken',e:'to print'},{w:'scannen',e:'to scan'},
+  {w:'speichern',e:'to save (file)'},{w:'löschen',e:'to delete'},
+  {w:'kopieren',e:'to copy'},{w:'einfügen',e:'to paste'},
+  {w:'öffnen',e:'to open'},{w:'schließen',e:'to close'},
+  {w:'starten',e:'to start'},{w:'installieren',e:'to install'},
+  {w:'herunterladen',e:'to download'},{w:'hochladen',e:'to upload'},
+  {w:'suchen',e:'to search'},{w:'finden',e:'to find'},
+  {w:'anrufen',e:'to call (phone)'},{w:'schicken',e:'to send'},
+  {w:'empfangen',e:'to receive'},{w:'weiterleiten',e:'to forward'},
+  {w:'beantworten',e:'to reply to'},{w:'buchen',e:'to book'},
+  {w:'reservieren',e:'to reserve'},{w:'bestellen',e:'to order'},
+  {w:'liefern',e:'to deliver'},{w:'versenden',e:'to ship / dispatch'},
+  {w:'verpacken',e:'to pack / wrap'},{w:'auspacken',e:'to unpack'},
+  {w:'wandern',e:'to hike'},{w:'spazieren',e:'to stroll'},
+  {w:'campen',e:'to camp'},{w:'angeln',e:'to fish'},
+  {w:'jagen',e:'to hunt'},{w:'pflanzen',e:'to plant'},
+  {w:'gießen',e:'to water (plants)'},{w:'ernten',e:'to harvest'},
+  {w:'graben',e:'to dig'},{w:'mähen',e:'to mow'},
+  {w:'wachsen',e:'to grow'},{w:'blühen',e:'to bloom / blossom'},
+  {w:'scheinen',e:'to shine'},{w:'regnen',e:'to rain'},
+  {w:'schneien',e:'to snow'},{w:'wehen',e:'to blow (wind)'},
+  {w:'unterrichten',e:'to teach'},{w:'ausbilden',e:'to train / educate'},
+  {w:'üben',e:'to practise'},{w:'wiederholen',e:'to repeat / revise'},
+  {w:'zeigen',e:'to show'},{w:'rechnen',e:'to calculate'},
+  {w:'messen',e:'to measure'},{w:'zeichnen',e:'to draw'},
+  {w:'malen',e:'to paint (art)'},{w:'fotografieren',e:'to photograph'},
+  {w:'filmen',e:'to film'},{w:'vorlesen',e:'to read aloud'},
+  {w:'übersetzen',e:'to translate'},{w:'interpretieren',e:'to interpret'},
+  {w:'atmen',e:'to breathe'},{w:'husten',e:'to cough'},
+  {w:'niesen',e:'to sneeze'},{w:'schwitzen',e:'to sweat'},
+  {w:'schmerzen',e:'to hurt / ache'},{w:'heilen',e:'to heal'},
+  {w:'impfen',e:'to vaccinate'},{w:'operieren',e:'to operate (surgery)'},
+  {w:'untersuchen',e:'to examine / investigate'},{w:'behandeln',e:'to treat'},
+  {w:'erholen',e:'to recover / relax'},{w:'trainieren',e:'to train / exercise'},
+  {w:'joggen',e:'to jog'},{w:'radfahren',e:'to cycle'},
+  {w:'turnen',e:'to do gymnastics'},{w:'boxen',e:'to box'},
+  {w:'lachen',e:'to laugh'},{w:'lächeln',e:'to smile'},
+  {w:'weinen',e:'to cry'},{w:'ärgern',e:'to annoy / be angry'},
+  {w:'freuen',e:'to be happy / look forward to'},{w:'erschrecken',e:'to be startled'},
+  {w:'beruhigen',e:'to calm down'},{w:'aufgeregt sein',e:'to be excited'},
+  {w:'lieben',e:'to love'},{w:'hassen',e:'to hate'},
+  {w:'vermissen',e:'to miss'},{w:'bewundern',e:'to admire'},
+  {w:'beneiden',e:'to envy'},{w:'schämen',e:'to be ashamed'},
+  {w:'stolz sein',e:'to be proud'},{w:'langweilen',e:'to bore / be bored'},
+  {w:'geben',e:'to give'},{w:'nehmen',e:'to take'},
+  {w:'bringen',e:'to bring'},{w:'holen',e:'to fetch / get'},
+  {w:'stehlen',e:'to steal'},{w:'schenken',e:'to give as a gift'},
+  {w:'leihen',e:'to lend / borrow'},{w:'zurückgeben',e:'to give back'},
+  {w:'anbieten',e:'to offer'},{w:'annehmen',e:'to accept'},
+  {w:'zurückweisen',e:'to turn down / reject'},{w:'erhalten',e:'to receive'},
+  {w:'bekommen',e:'to get / receive'},{w:'einbüßen',e:'to forfeit / lose'},
+  {w:'erstellen',e:'to create'},{w:'herstellen',e:'to produce / make'},
+  {w:'erfinden',e:'to invent'},{w:'entwickeln',e:'to develop'},
+  {w:'verbessern',e:'to improve'},{w:'verändern',e:'to change'},
+  {w:'erneuern',e:'to renew'},{w:'ersetzen',e:'to replace'},
+  {w:'zerstören',e:'to destroy'},{w:'brechen',e:'to break'},
+  {w:'schneiden',e:'to cut'},{w:'teilen',e:'to divide / share'},
+  {w:'verbinden',e:'to connect'},{w:'trennen',e:'to separate'},
+  {w:'mischen',e:'to mix'},{w:'füllen',e:'to fill'},
+  {w:'leeren',e:'to empty'},{w:'aufbauen',e:'to build up / assemble'},
+  {w:'abbauen',e:'to dismantle / reduce'},{w:'wachsen lassen',e:'to let grow'},
+  {w:'reisen',e:'to travel'},{w:'packen',e:'to pack'},
+  {w:'landen',e:'to land'},{w:'abheben',e:'to take off (plane)'},
+  {w:'navigieren',e:'to navigate'},{w:'parken',e:'to park'},
+  {w:'tanken',e:'to refuel'},{w:'überholen',e:'to overtake'},
+  {w:'bremsen',e:'to brake'},{w:'beschleunigen',e:'to accelerate'},
+  {w:'brauchen',e:'to need'},{w:'benutzen',e:'to use'},
+  {w:'beobachten',e:'to observe'},{w:'warten',e:'to wait'},
+  {w:'passen',e:'to fit / suit'},{w:'fehlen',e:'to be missing / lack'},
+  {w:'passieren',e:'to happen'},{w:'geschehen',e:'to occur'},
+  {w:'bedeuten',e:'to mean'},{w:'gehören',e:'to belong to'},
+  {w:'folgen',e:'to follow'},{w:'führen',e:'to lead'},
+  {w:'leiten',e:'to manage / conduct'},{w:'kontrollieren',e:'to control'},
+  {w:'erlauben',e:'to allow'},{w:'verbieten',e:'to forbid'},
+  {w:'empfehlen',e:'to recommend'},{w:'vorschlagen',e:'to suggest'},
+  {w:'zählen',e:'to count'},{w:'wiegen',e:'to weigh'}
+];
+
+// ── PROGRESSIVE LEARNING ENGINE ──────────────────────────────
+// Each item has a weight. Wrong answers increase weight (shown more often).
+// Correct answers decrease weight. Mastered items (weight <= 0) are de-prioritized.
+// weight scale: starts at 1. Wrong: +2. Correct: -0.5. Min: 0 (mastered)
+
+class ProgressiveDeck {
+  constructor(items) {
+    // items: array of {key, ...data}
+    this.items = items;
+    // Randomize initial weights so questions are spread across the full pool, not sequential
+    this.weights = Array.from({length: items.length}, () => 0.5 + Math.random() * 1.5);
+    this.wrongStreak = new Array(items.length).fill(0);
+    this.seen = new Array(items.length).fill(false);
+    this.total = items.length;
+    this.lastIdx = -1;
+  }
+
+  // Returns index of next item using weighted random selection
+  // Prioritizes: wrong items > unseen > mastered
+  pick() {
+    // Build effective weights
+    const w = this.weights.map((wt, i) => {
+      if (i === this.lastIdx) return 0; // no repeat
+      return Math.max(wt, 0.05); // minimum chance even for mastered
+    });
+    const total = w.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < w.length; i++) {
+      r -= w[i];
+      if (r <= 0) { this.lastIdx = i; return i; }
+    }
+    return 0;
+  }
+
+  onCorrect(idx) {
+    this.seen[idx] = true;
+    this.wrongStreak[idx] = 0;
+    // Bigger reward if they had been struggling
+    const reduction = this.weights[idx] > 3 ? 1.5 : 0.6;
+    this.weights[idx] = Math.max(0, this.weights[idx] - reduction);
+  }
+
+  onWrong(idx) {
+    this.seen[idx] = true;
+    this.wrongStreak[idx]++;
+    // Wrong: add weight based on how many times already wrong
+    const penalty = Math.min(3, 1.5 + this.wrongStreak[idx] * 0.5);
+    this.weights[idx] = Math.min(8, this.weights[idx] + penalty);
+  }
+
+  getDifficulty(idx) {
+    const w = this.weights[idx];
+    if (!this.seen[idx]) return 'new';
+    if (w <= 0.3) return 'known';
+    if (w <= 1.5) return 'learning';
+    return 'struggling';
+  }
+
+  getMasteredCount() {
+    return this.weights.filter(w => w <= 0.3).length;
+  }
+
+  getWeight(idx) { return this.weights[idx]; }
+}
+
+// ── BUILD DECKS ────────────────────────────
+const arts = ['der','die','das'];
+const nouns = [];
+arts.forEach(a => N[a].forEach(x => nouns.push({art: a, n: x.n, e: x.e})));
+const aDeck = new ProgressiveDeck(nouns);
+
+const POOL = [];
+arts.forEach(a => N[a].forEach(x => POOL.push({d: x.n, e: x.e, t: 'noun ('+a+')'})));
+V.forEach(x => POOL.push({d: x.w, e: x.e, t: 'verb'}));
+const PE = POOL.map(x => x.e);
+const vDeck = new ProgressiveDeck(POOL);
+
+// ── DOM ─────────────────────────────────────
+const $=id=>document.getElementById(id);
+const tabEls=document.querySelectorAll('.tab');
+const scEls=[$('sa'),$('sv'),$('sb')];
+const AW=$('aw'),AE=$('ae'),AF=$('af'),ACARD=$('acard');
+const AS=$('as'),AT=$('at'),AK=$('ak'),ABK=$('abk');
+const ABTNS=document.querySelectorAll('.ab');
+const ADIFF=$('adiff'),AREP=$('arepeat');
+const APROG=$('aprog'),APROGLBL=$('aprog-lbl'),AQINFO=$('aqinfo');
+
+const VW=$('vw'),VTP=$('vtp'),VF=$('vf'),VCARD=$('vcard');
+const VS=$('vs'),VT=$('vt'),VK=$('vk'),VBK=$('vbk');
+const VBTNS_C=$('vbtns');
+const VDIFF=$('vdiff'),VREP=$('vrepeat');
+const VPROG=$('vprog'),VPROGLBL=$('vprog-lbl'),VQINFO=$('vqinfo');
+
+const TOAST=$('toast');
+
+const vBtns=[];
+for(let i=0;i<4;i++){
+  const b=document.createElement('button');
+  b.className='vb';
+  VBTNS_C.appendChild(b);
+  vBtns.push(b);
+}
+
+// ── TOAST ────────────────────────────────────
+let toastTid=0;
+function showToast(msg){
+  TOAST.textContent=msg;
+  TOAST.classList.add('show');
+  clearTimeout(toastTid);
+  toastTid=setTimeout(()=>TOAST.classList.remove('show'),2200);
+}
+
+// ── DIFFICULTY UI ─────────────────────────────
+function setDiffBadge(el, repEl, diff, weight) {
+  const labels = {new:'New',learning:'Learning',struggling:'Struggling!',known:'Mastered ✓'};
+  const classes = {new:'diff-new',learning:'diff-learning',struggling:'diff-struggling',known:'diff-known'};
+  el.textContent = labels[diff];
+  el.className = 'diff-badge ' + classes[diff];
+  repEl.style.display = (weight > 2) ? 'block' : 'none';
+}
+
+// ── TABS ─────────────────────────────────────
+let curTab=0;
+function go(k){
+  const i={a:0,v:1,b:2}[k];
+  if(i===curTab)return;
+  scEls[curTab].classList.remove('on');
+  tabEls[curTab].classList.remove('on');
+  curTab=i;
+  scEls[i].classList.add('on');
+  tabEls[i].classList.add('on');
+  if(i===2)buildBrowse();
+}
+
+// ── PERSISTENCE ───────────────────────────────
+const SAVE_KEY_A = 'gl_articles_v1';
+const SAVE_KEY_V = 'gl_vocab_v1';
+
+function saveArticles(){
+  try {
+    localStorage.setItem(SAVE_KEY_A, JSON.stringify({
+      weights: aDeck.weights, wrongStreak: aDeck.wrongStreak,
+      seen: aDeck.seen, lastIdx: aDeck.lastIdx,
+      aS, aT, aStr, aBestStr, aPrevMastered
+    }));
+  } catch(e){}
+}
+
+function loadArticles(){
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY_A));
+    if(!d) return false;
+    if(d.weights && d.weights.length === aDeck.total) aDeck.weights = d.weights;
+    if(d.wrongStreak && d.wrongStreak.length === aDeck.total) aDeck.wrongStreak = d.wrongStreak;
+    if(d.seen && d.seen.length === aDeck.total) aDeck.seen = d.seen;
+    aDeck.lastIdx = d.lastIdx ?? -1;
+    aS = d.aS || 0; aT = d.aT || 0; aStr = d.aStr || 0;
+    aBestStr = d.aBestStr || 0; aPrevMastered = d.aPrevMastered || 0;
+    return true;
+  } catch(e){ return false; }
+}
+
+function saveVocab(){
+  try {
+    localStorage.setItem(SAVE_KEY_V, JSON.stringify({
+      weights: vDeck.weights, wrongStreak: vDeck.wrongStreak,
+      seen: vDeck.seen, lastIdx: vDeck.lastIdx,
+      vS, vT, vStr, vBestStr, vPrevMastered
+    }));
+  } catch(e){}
+}
+
+function loadVocab(){
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY_V));
+    if(!d) return false;
+    if(d.weights && d.weights.length === vDeck.total) vDeck.weights = d.weights;
+    if(d.wrongStreak && d.wrongStreak.length === vDeck.total) vDeck.wrongStreak = d.wrongStreak;
+    if(d.seen && d.seen.length === vDeck.total) vDeck.seen = d.seen;
+    vDeck.lastIdx = d.lastIdx ?? -1;
+    vS = d.vS || 0; vT = d.vT || 0; vStr = d.vStr || 0;
+    vBestStr = d.vBestStr || 0; vPrevMastered = d.vPrevMastered || 0;
+    return true;
+  } catch(e){ return false; }
+}
+
+// ── ARTICLES QUIZ ──────────────────────────────
+let aCurIdx, aBusy=false, aS=0, aT=0, aStr=0, aBestStr=0, aTid=0;
+let aPrevMastered=0;
+
+function aNext(){
+  clearTimeout(aTid);
+  aCurIdx = aDeck.pick();
+  const item = aDeck.items[aCurIdx];
+  AW.textContent = item.n;
+  AE.textContent = '('+item.e+')';
+  AF.className = 'fb';
+  ACARD.className = 'card';
+  aBusy = false;
+  ABTNS.forEach(b=>b.disabled=false);
+  const diff = aDeck.getDifficulty(aCurIdx);
+  setDiffBadge(ADIFF, AREP, diff, aDeck.getWeight(aCurIdx));
+  aUpdateProgress();
+}
+
+function aAns(ch){
+  if(aBusy)return;
+  aBusy=true;
+  ABTNS.forEach(b=>b.disabled=true);
+  const item = aDeck.items[aCurIdx];
+  if(ch===item.art){
+    aS++;aT++;aStr++;
+    if(aStr>aBestStr) aBestStr=aStr;
+    aDeck.onCorrect(aCurIdx);
+    const m = aDeck.getMasteredCount();
+    if(m > aPrevMastered){ showToast('🎉 Mastered: '+item.art+' '+item.n); aPrevMastered=m; }
+    aUpd();aFb(1,'Richtig! 🎉');
+    ACARD.className='card right';
+    saveArticles();
+    aTid=setTimeout(aNext,900);
+  } else {
+    aStr=0;aT++;
+    aDeck.onWrong(aCurIdx);
+    aUpd();aFb(0,'Falsch! → '+item.art+' '+item.n);
+    ACARD.className='card wrong';
+    saveArticles();
+    aTid=setTimeout(()=>{AF.className='fb';aBusy=false;ABTNS.forEach(b=>b.disabled=false);ACARD.className='card';},1600);
+  }
+}
+
+function aFb(ok,m){AF.textContent=m;AF.className='fb on '+(ok?'ok':'no')}
+function aUpd(){AS.textContent=aS;AT.textContent=aT;AK.textContent=aStr;ABK.textContent=aBestStr}
+function aUpdateProgress(){
+  const m=aDeck.getMasteredCount(), total=aDeck.total;
+  const pct=total>0?(m/total*100):0;
+  APROG.style.width=pct+'%';
+  APROGLBL.textContent=m+' / '+total+' mastered';
+  const reviewing = aDeck.weights.filter(w=>w>1.5&&w<=8).length;
+  AQINFO.textContent = reviewing>0 ? '🔴 '+reviewing+' word'+(reviewing>1?'s':'')+' need extra practice' : '';
+}
+function aReset(){
+  clearTimeout(aTid);
+  aS=aT=aStr=aBestStr=0;aPrevMastered=0;
+  aDeck.weights=Array.from({length:aDeck.total},()=>0.5+Math.random()*1.5);
+  aDeck.wrongStreak.fill(0);aDeck.seen.fill(false);aDeck.lastIdx=-1;
+  try{ localStorage.removeItem(SAVE_KEY_A); }catch(e){}
+  aUpd();aUpdateProgress();aNext();
+}
+
+// ── VOCAB QUIZ ────────────────────────────────
+let vCurIdx, vBusy=false, vS=0, vT=0, vStr=0, vBestStr=0, vTid=0;
+let vPrevMastered=0;
+
+function vNext(){
+  clearTimeout(vTid);
+  vCurIdx = vDeck.pick();
+  const item = vDeck.items[vCurIdx];
+  VW.textContent = item.d;
+  VTP.textContent = item.t;
+  VF.className='fb';
+  VCARD.className='card';
+  vBusy=false;
+
+  // Build 4 unique random distractor options every time
+  const correct = item.e;
+  const opts=[correct];
+  let tries=0;
+  while(opts.length<4 && tries<600){
+    const idx=Math.random()*POOL.length|0;
+    const e=POOL[idx].e;
+    if(e!==correct && opts.indexOf(e)<0) opts.push(e);
+    tries++;
+  }
+  // Shuffle so correct answer lands in a random position
+  for(let i=opts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[opts[i],opts[j]]=[opts[j],opts[i]];}
+  vBtns.forEach((b,i)=>{b.textContent=opts[i];b.className='vb';b.disabled=false;b.onclick=()=>vAns(b,opts[i]);});
+
+  const diff=vDeck.getDifficulty(vCurIdx);
+  setDiffBadge(VDIFF, VREP, diff, vDeck.getWeight(vCurIdx));
+  vUpdateProgress();
+}
+
+function vAns(btn,ch){
+  if(vBusy)return;
+  vBusy=true;
+  vBtns.forEach(b=>b.disabled=true);
+  const item=vDeck.items[vCurIdx];
+  if(ch===item.e){
+    vS++;vT++;vStr++;
+    if(vStr>vBestStr) vBestStr=vStr;
+    vDeck.onCorrect(vCurIdx);
+    const m=vDeck.getMasteredCount();
+    if(m>vPrevMastered){showToast('🎉 Mastered: '+item.d);vPrevMastered=m;}
+    btn.classList.add('ok');
+    vUpd();vFb(1,'Richtig! 🎉');
+    VCARD.className='card right';
+    saveVocab();
+    vTid=setTimeout(vNext,900);
+  } else {
+    vStr=0;vT++;
+    vDeck.onWrong(vCurIdx);
+    btn.classList.add('no');
+    vBtns.forEach(b=>{if(b.textContent===item.e)b.classList.add('ok')});
+    vUpd();vFb(0,'"'+item.d+'" = "'+item.e+'"');
+    VCARD.className='card wrong';
+    saveVocab();
+    vTid=setTimeout(()=>{VF.className='fb';vBusy=false;vBtns.forEach(b=>{b.disabled=false;b.className='vb'});VCARD.className='card';},1600);
+  }
+}
+function vFb(ok,m){VF.textContent=m;VF.className='fb on '+(ok?'ok':'no')}
+function vUpd(){VS.textContent=vS;VT.textContent=vT;VK.textContent=vStr;VBK.textContent=vBestStr}
+function vUpdateProgress(){
+  const m=vDeck.getMasteredCount(),total=vDeck.total;
+  const pct=total>0?(m/total*100):0;
+  VPROG.style.width=pct+'%';
+  VPROGLBL.textContent=m+' / '+total+' mastered';
+  const reviewing=vDeck.weights.filter(w=>w>1.5&&w<=8).length;
+  VQINFO.textContent=reviewing>0?'🔴 '+reviewing+' word'+(reviewing>1?'s':'')+' need extra practice':'';
+}
+function vReset(){
+  clearTimeout(vTid);
+  vS=vT=vStr=vBestStr=0;vPrevMastered=0;
+  vDeck.weights=Array.from({length:vDeck.total},()=>0.5+Math.random()*1.5);
+  vDeck.wrongStreak.fill(0);vDeck.seen.fill(false);vDeck.lastIdx=-1;
+  try{ localStorage.removeItem(SAVE_KEY_V); }catch(e){}
+  vUpd();vUpdateProgress();vNext();
+}
+
+// ── BROWSE ────────────────────────────────────
+let browseDone=false;
+function buildBrowse(){
+  if(browseDone)return;
+  browseDone=true;
+  const frag=document.createDocumentFragment();
+
+  // For browse, we show article items first
+  arts.forEach(a=>{
+    const cat=mk('div','bcat');
+    const ttl=mk('div','bttl '+a);
+    ttl.textContent=a.toUpperCase()+' ('+N[a].length+')';
+    const list=mk('div','blist');
+    // Find deck indices for these nouns
+    const nounItems=aDeck.items.map((item,i)=>({item,i})).filter(x=>x.item.art===a);
+    list.innerHTML=nounItems.map(({item,i})=>{
+      const diff=aDeck.getDifficulty(i);
+      const sc=diff==='known'?'s3':diff==='struggling'?'s2':diff==='learning'?'s1':'s0';
+      const emoji=diff==='known'?'🟢':diff==='struggling'?'🔴':diff==='learning'?'🟡':'🔵';
+      return '<div class="bi"><span>'+a+' '+item.n+' — '+item.e+'</span><span class="bi-score '+sc+'">'+emoji+'</span></div>';
+    }).join('');
+    cat.append(ttl,list);frag.appendChild(cat);
+  });
+
+  const cat=mk('div','bcat');
+  const ttl=mk('div','bttl vb2');
+  ttl.textContent='VERBS ('+V.length+')';
+  const list=mk('div','blist');
+  // Vocab pool starts after nouns
+  const nounCount=aDeck.total;
+  list.innerHTML=V.map((x,vi)=>{
+    const pi=nounCount+vi;
+    if(pi>=vDeck.total)return '<div class="bi">'+x.w+' — '+x.e+'</div>';
+    const diff=vDeck.getDifficulty(pi);
+    const sc=diff==='known'?'s3':diff==='struggling'?'s2':diff==='learning'?'s1':'s0';
+    const emoji=diff==='known'?'🟢':diff==='struggling'?'🔴':diff==='learning'?'🟡':'🔵';
+    return '<div class="bi"><span>'+x.w+' — '+x.e+'</span><span class="bi-score '+sc+'">'+emoji+'</span></div>';
+  }).join('');
+  cat.append(ttl,list);frag.appendChild(cat);
+  $('bgrid').appendChild(frag);
+}
+function mk(tag,cls){const el=document.createElement(tag);el.className=cls;return el}
+
+// ── INIT ──────────────────────────────────────
+loadArticles(); aUpd(); aUpdateProgress(); aNext();
+loadVocab();    vUpd(); vUpdateProgress(); vNext();
+
+// ── INSTALL PROMPT ────────────────────────────
+(function(){
+  // Don't show if already installed (running in standalone mode)
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+  if(isStandalone) return;
+
+  // Don't show if user already dismissed
+  if(localStorage.getItem('installDismissed')) return;
+
+  const overlay  = document.getElementById('install-overlay');
+  const btn      = document.getElementById('install-btn');
+  const skip     = document.getElementById('install-skip');
+  const iosSteps = document.getElementById('ios-steps');
+
+  let deferredPrompt = null;
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  // Android/Chrome: capture the native install prompt
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    overlay.classList.add('show');
+  });
+
+  // Show for iOS too (manual instructions)
+  if(isIOS){
+    iosSteps.classList.add('show');
+    btn.textContent = '✅ Got it!';
+    // Small delay so the app paints first
+    setTimeout(() => overlay.classList.add('show'), 800);
+  }
+
+  btn.addEventListener('click', async () => {
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if(outcome === 'accepted') localStorage.setItem('installDismissed','1');
+    } else {
+      // iOS — just close
+      localStorage.setItem('installDismissed','1');
+    }
+    overlay.classList.remove('show');
+  });
+
+  skip.addEventListener('click', () => {
+    localStorage.setItem('installDismissed','1');
+    overlay.classList.remove('show');
+  });
+
+  // Also hide if installed after prompt
+  window.addEventListener('appinstalled', () => {
+    overlay.classList.remove('show');
+    localStorage.setItem('installDismissed','1');
+  });
+})();
+
+// ── SERVICE WORKER ────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
